@@ -1,1 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Not PRO — Notaris Pro | Sistem Manajemen Kantor Notaris & PPAT" />
+  <title>Not PRO — Notaris Pro</title>
 
+  <!-- Favicon SVG: Buku + Timbangan + Pulpen -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M8 46C16 42 26 42 32 47C38 42 48 42 56 46V54C48 50 38 50 32 55C26 50 16 50 8 54V46Z' fill='%23d4af37' fill-opacity='0.25' stroke='%23d4af37' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M32 47V55M32 10V40M15 19H49' stroke='%23d4af37' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='10' r='2.8' fill='%23d4af37'/%3E%3Cpath d='M15 19L10 31H20L15 19Z' stroke='%23d4af37' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9.5 31C9.5 34 12 36.2 15 36.2C18 36.2 20.5 34 20.5 31H9.5Z' fill='%23d4af37' fill-opacity='0.3' stroke='%23d4af37' stroke-width='1.8'/%3E%3Cpath d='M49 19L44 31H54L49 19Z' stroke='%23d4af37' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M43.5 31C43.5 34 46 36.2 49 36.2C52 36.2 54.5 34 54.5 31H43.5Z' fill='%23d4af37' fill-opacity='0.3' stroke='%23d4af37' stroke-width='1.8'/%3E%3Cpath d='M32 19L37.5 31.5L32 43L26.5 31.5L32 19Z' fill='%23fcd34d' fill-opacity='0.35' stroke='%23fcd34d' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #0b1120;
+      --card-dark: #111827;
+      --gold: #d4af37;
+      --gold-soft: #fcd34d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gas-banner-crop: 0px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", Arial, sans-serif;
+      color: var(--text-main);
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Wrapper utama responsif (HP, HP Duo/Fold, Tablet, Laptop, PC) */
+    .app-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Crop banner atas Google Apps Script (default aktif 0px; otomatis disesuaikan via JS jika muncul) */
+    .iframe-crop-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #notpro-frame {
+      position: absolute;
+      left: 0;
+      top: calc(-1 * var(--gas-banner-crop));
+      width: 100%;
+      height: calc(100% + var(--gas-banner-crop));
+      border: 0;
+      display: block;
+      background: #0f172a;
+    }
+
+    /* Catatan: Pada Apps Script Web App modern, tinggi banner peringatan biasanya ~38px–42px.
+       Ubah ke 38px jika banner putih/biru Google masih terlihat di bagian paling atas. */
+    .crop-gas-bar {
+      --gas-banner-crop: 40px;
+    }
+
+    @media (max-width: 640px) {
+      .crop-gas-bar {
+        --gas-banner-crop: 44px;
+      }
+    }
+
+    /* Layar Loading */
+    #loader-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at top, #172033 0%, #0b1120 65%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #loader-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .emblem-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
+      padding: 3px;
+      background: linear-gradient(135deg, #fde68a, #d4af37, #92400e);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    .emblem-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-soft);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(212, 175, 55, 0.28); }
+      50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(212, 175, 55, 0.5); }
+    }
+
+    .brand-title {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #fde68a, #d4af37, #fef3c7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: -10px;
+    }
+
+    .progress-track {
+      width: min(260px, 80vw);
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 40%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #0284c7, #06b6d4, #10b981);
+      animation: slideBar 1.4s ease-in-out infinite;
+    }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+
+    .loader-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    /* Layar Alternatif / Fallback bila iframe lambat atau diblokir */
+    #fallback-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(8px);
+    }
+
+    #fallback-screen.show {
+      display: flex;
+    }
+
+    .fallback-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-dark);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .fallback-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    .fallback-card p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d4af37);
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* Tombol bantuan mengambang super kecil (hanya muncul bila butuh refresh / buka langsung) */
+    .quick-float-bar {
+      position: fixed;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: flex;
+      gap: 6px;
+      opacity: 0.28;
+      transition: opacity 0.2s ease;
+    }
+
+    .quick-float-bar:hover,
+    .quick-float-bar:focus-within {
+      opacity: 1;
+    }
+
+    .float-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Optimasi khusus layar lipat / duo & tablet */
+    @media (min-width: 700px) and (max-width: 1180px) {
+      .crop-gas-bar {
+        --gas-banner-crop: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-viewport">
+    <div id="iframe-wrap" class="iframe-crop-wrap crop-gas-bar">
+      <iframe
+        id="notpro-frame"
+        src="https://script.google.com/macros/s/AKfycbxrFqx9q7EsCxfPv1fC0mneDJA2nAe0aTb4D5WiwpnpjQmr0EUlWLG1YYQqlfp_cl5j/exec"
+        title="Not PRO — Notaris Pro"
+        allow="clipboard-read; clipboard-write; camera; microphone; geolocation; fullscreen"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </main>
+
+  <!-- Layar Loading Awal -->
+  <div id="loader-screen" role="status" aria-live="polite">
+    <div class="emblem-ring">
+      <div class="emblem-inner">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 46C16 42 26 42 32 47C38 42 48 42 56 46V54C48 50 38 50 32 55C26 50 16 50 8 54V46Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M32 47V55M32 10V40M15 19H49" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="32" cy="10" r="2.7" fill="currentColor"/>
+          <path d="M15 19L10 31H20L15 19Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 31C9.5 34 12 36.2 15 36.2C18 36.2 20.5 34 20.5 31H9.5Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M49 19L44 31H54L49 19Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M43.5 31C43.5 34 46 36.2 49 36.2C52 36.2 54.5 34 54.5 31H43.5Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M32 19L37.5 31.5L32 43L26.5 31.5L32 19Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M32 19V30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="32" cy="31.5" r="1.6" fill="currentColor"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="brand-title">Not PRO</h1>
+    <p class="brand-sub">Notaris Pro</p>
+    <div class="progress-track"><div class="progress-bar"></div></div>
+    <p class="loader-note" id="loader-note">Menghubungkan ke server cloud Not PRO...</p>
+  </div>
+
+  <!-- Layar Alternatif (Fallback) jika loading lama / gagal / offline -->
+  <div id="fallback-screen" role="dialog" aria-modal="true">
+    <div class="fallback-card">
+      <h2>Halaman Belum Termuat Penuh</h2>
+      <p id="fallback-desc">
+        Koneksi ke server membutuhkan waktu lebih lama atau tampilan dibatasi oleh browser Anda.
+        Silakan coba muat ulang atau buka langsung versi alternatif di bawah ini.
+      </p>
+      <div class="btn-group">
+        <button type="button" class="btn btn-gold" onclick="reloadApp()">Muat Ulang Aplikasi</button>
+        <a class="btn btn-outline" href="https://script.google.com/macros/s/AKfycbxrFqx9q7EsCxfPv1fC0mneDJA2nAe0aTb4D5WiwpnpjQmr0EUlWLG1YYQqlfp_cl5j/exec" target="_self" rel="noopener">
+          Buka Langsung (Mode Alternatif)
+        </a>
+        <button type="button" class="btn btn-outline" onclick="dismissFallback()">Tutup Pesan &amp; Tetap Tunggu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tombol kecil mengambang di pojok kanan bawah -->
+  <div class="quick-float-bar" aria-label="Bantuan Aplikasi">
+    <button type="button" class="float-btn" onclick="reloadApp()" title="Muat Ulang">↻</button>
+    <button type="button" class="float-btn" onclick="toggleBannerCrop()" title="Sesuaikan Bar Atas">↕</button>
+    <a class="float-btn" href="https://script.google.com/macros/s/AKfycbxrFqx9q7EsCxfPv1fC0mneDJA2nAe0aTb4D5WiwpnpjQmr0EUlWLG1YYQqlfp_cl5j/exec" target="_blank" rel="noopener" title="Buka Mode Alternatif">↗</a>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxrFqx9q7EsCxfPv1fC0mneDJA2nAe0aTb4D5WiwpnpjQmr0EUlWLG1YYQqlfp_cl5j/exec";
+    const frame = document.getElementById("notpro-frame");
+    const loader = document.getElementById("loader-screen");
+    const loaderNote = document.getElementById("loader-note");
+    const fallback = document.getElementById("fallback-screen");
+    const fallbackDesc = document.getElementById("fallback-desc");
+    const iframeWrap = document.getElementById("iframe-wrap");
+
+    let isLoaded = false;
+    let fallbackTimer = null;
+
+    function startFallbackTimer() {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(() => {
+        if (!isLoaded) {
+          fallbackDesc.textContent = navigator.onLine
+            ? "Koneksi ke server membutuhkan waktu lebih lama dari biasanya atau browser membatasi embed. Anda bisa memuat ulang atau membuka mode alternatif langsung."
+            : "Perangkat Anda sedang tidak terhubung ke internet. Periksa koneksi lalu coba muat ulang.";
+          fallback.classList.add("show");
+        }
+      }, 15000);
+    }
+
+    frame.addEventListener("load", () => {
+      isLoaded = true;
+      clearTimeout(fallbackTimer);
+      loader.classList.add("hidden");
+      fallback.classList.remove("show");
+    });
+
+    frame.addEventListener("error", () => {
+      clearTimeout(fallbackTimer);
+      fallbackDesc.textContent = "Terjadi kendala saat memuat aplikasi. Silakan muat ulang atau buka mode alternatif.";
+      fallback.classList.add("show");
+    });
+
+    function reloadApp() {
+      isLoaded = false;
+      fallback.classList.remove("show");
+      loader.classList.remove("hidden");
+      loaderNote.textContent = "Memuat ulang ruang kerja Not PRO...";
+      frame.src = GAS_URL + (GAS_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+      startFallbackTimer();
+    }
+
+    function dismissFallback() {
+      fallback.classList.remove("show");
+    }
+
+    function toggleBannerCrop() {
+      iframeWrap.classList.toggle("crop-gas-bar");
+    }
+
+    window.addEventListener("offline", () => {
+      fallbackDesc.textContent = "Koneksi internet terputus. Sambungkan kembali lalu klik Muat Ulang Aplikasi.";
+      fallback.classList.add("show");
+    });
+
+    window.addEventListener("online", () => {
+      if (isLoaded) fallback.classList.remove("show");
+    });
+
+    // Jalankan timer fallback saat halaman pertama dibuka
+    startFallbackTimer();
+  </script>
+</body>
+</html>
